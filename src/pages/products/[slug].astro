@@ -1,0 +1,19 @@
+---
+import { getCollection, render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+export async function getStaticPaths(){
+ const products=await getCollection('products');
+ return products.map(product=>({params:{slug:product.data.slug},props:{product}}));
+}
+const {product}=Astro.props;
+const {Content}=await render(product);
+const p=product.data;
+---
+<SiteLayout title={`${p.title} — Katalog Pilihan`} description={p.shortDesc}>
+<main class="detail-wrap"><a class="back-link" href="/">← Kembali ke katalog</a>
+<article class="detail-card"><div class="detail-image"><img src={p.image} alt={p.title}></div>
+<div class="detail-copy"><span class="eyebrow">{p.categoryName} · {p.badge}</span><h1>{p.title}</h1>
+<p class="lead">{p.shortDesc}</p><p class="price">{p.priceLabel}</p>
+{p.isSample && <p class="sample-note">Konten contoh — verifikasi detail dan harga sebelum dipublikasikan.</p>}
+<a class="buy-button" href={p.marketplaceUrl} target="_blank" rel="sponsored nofollow noopener">Cek di {p.marketplace}</a></div></article>
+<section class="article-body"><Content /></section></main></SiteLayout>

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "snack",
+    "name": "Snack"
+  },
+  {
+    "id": "fashion-wanita",
+    "name": "Fashion Wanita"
+  },
+  {
+    "id": "fashion-pria",
+    "name": "Fashion Pria"
+  },
+  {
+    "id": "skincare",
+    "name": "Skincare"
+  },
+  {
+    "id": "makeup",
+    "name": "Makeup"
+  },
+  {
+    "id": "parfum",
+    "name": "Parfum"
+  },
+  {
+    "id": "sepatu",
+    "name": "Sepatu"
+  },
+  {
+    "id": "tas",
+    "name": "Tas & Dompet"
+  },
+  {
+    "id": "aksesoris",
+    "name": "Aksesoris"
+  },
+  {
+    "id": "elektronik",
+    "name": "Elektronik"
+  },
+  {
+    "id": "gadget",
+    "name": "Gadget"
+  },
+  {
+    "id": "rumah",
+    "name": "Rumah Tangga"
+  },
+  {
+    "id": "dapur",
+    "name": "Dapur"
+  },
+  {
+    "id": "minuman",
+    "name": "Minuman"
+  },
+  {
+    "id": "kesehatan",
+    "name": "Kesehatan"
+  },
+  {
+    "id": "olahraga",
+    "name": "Olahraga"
+  },
+  {
+    "id": "ibu-anak",
+    "name": "Ibu & Anak"
+  },
+  {
+    "id": "hobi",
+    "name": "Hobi & Game"
+  },
+  {
+    "id": "otomotif",
+    "name": "Otomotif"
+  }
+]

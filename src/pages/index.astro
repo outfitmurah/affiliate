@@ -24,7 +24,8 @@ const catalogJson = JSON.stringify(catalogProducts).replace(/</g, '\\u003c');
 <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Cari produk..."><button id="btnClearSearch" hidden>×</button></label>
 <button id="btnToggleView" class="circle-btn" aria-label="Ganti tampilan">▦</button></header>
 <nav id="slideDots" class="dots"></nav>
-<script type="application/json" id="productData" set:html={catalogJson}></script>\n<div id="snapFeed" class="snap-feed"><div class="loading">Memuat katalog…</div></div>
+<script type="application/json" id="productData" set:html={catalogJson}></script>
+<div id="snapFeed" class="snap-feed"><div class="loading">Memuat katalog…</div></div>
 <div id="gridView" class="grid-view" hidden><div id="gridContainer" class="grid-container"></div></div>
 <div id="categoryDrawer" class="drawer" hidden><div class="drawer-head"><div><h2>Kategori Produk</h2><p>Pilih kategori produk yang ingin dicari</p></div><button id="btnCloseDrawer" class="circle-btn">×</button></div><div id="categoryDrawerBody" class="drawer-body"></div></div>
 <div id="toast" class="toast" hidden></div></div>
@@ -67,7 +68,11 @@ const state: CatalogState = {
   query: '',
   mode: 'snap',
   active: 0,
-  saved: (() => {\n    try { return new Set<string>(JSON.parse(localStorage.getItem('saved-products') || '[]') as string[]); }\n    catch { return new Set<string>(); }\n  })()\n};
+  saved: (() => {
+    try { return new Set<string>(JSON.parse(localStorage.getItem('saved-products') || '[]') as string[]); }
+    catch { return new Set<string>(); }
+  })()
+};
 
 const esc = (value: unknown): string =>
   String(value ?? '').replace(/[&<>"']/g, (char: string) =>

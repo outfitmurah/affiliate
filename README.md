@@ -7,6 +7,7 @@ Starter affiliate catalog based on the uploaded **Snack Feed — Snap & Grid** U
 - Product articles in Markdown: `src/content/products/<category>/<slug>.md`
 - JSON catalog generated from Markdown frontmatter at build time: `/products.json`
 - Static detail pages: `/products/<slug>/`
+- Homepage = Snack Feed (Snap & Grid), dirender Astro saat build
 - Snap feed, 2-column grid, search, category drawer, saved products
 - GitHub Actions build check; connect this repository to Vercel for automatic deployment on push
 
@@ -21,7 +22,7 @@ No separate JSON editing is needed: JSON is generated from Markdown during every
 
 ## Demo data
 - 19 categories
-- 190 dummy products (10 per category)
+- 193 dummy products (10 per category + 3 from the reference UI)
 - Sample descriptions, prices, and marketplace search links are placeholders, not verified offers or affiliate links.
 
 ## Run locally

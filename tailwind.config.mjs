@@ -1,1 +1,1 @@
-export default { content: ['./src/**/*.{astro,ts}'] };
+export default { darkMode: 'class', content: ['./src/**/*.{astro,ts}'] };

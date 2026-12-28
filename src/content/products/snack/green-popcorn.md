@@ -1,6 +1,7 @@
 ---
 title: "Green Popcorn"
 slug: "green-popcorn"
+bestSeller: 1
 category: "snack"
 categoryName: "Snack"
 priceLabel: "Rp 89.000 - 160.000"

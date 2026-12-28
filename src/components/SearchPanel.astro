@@ -1,0 +1,67 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORY_GROUPS } from '../lib/categories';
+const { products } = Astro.props as { products: CollectionEntry<'products'>[] };
+const best = products.filter((p) => p.data.bestSeller).sort((a, b) => a.data.bestSeller! - b.data.bestSeller!);
+const icons: Record<string, string> = Object.fromEntries(CATEGORY_GROUPS.flatMap((g) => g.items.map((c) => [c.id, c.icon])));
+const ideas = ['Popcorn', 'Serum', 'Earbuds', 'Tote bag', 'Sneakers', 'Air fryer'];
+const lens = '<svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+---
+<div id="categoryDrawer" class="hidden absolute inset-0 z-50 bg-white dark:bg-[#131314] text-[#0f1110] dark:text-[#e3e3e3] flex-col">
+  <div class="w-full px-4 pt-4 pb-2 flex items-center gap-2.5 flex-shrink-0">
+    <button id="btnCloseDrawer" type="button" aria-label="Tutup pencarian" class="w-11 h-11 flex-shrink-0 rounded-full bg-[#f5f6f5] dark:bg-[#262729] flex items-center justify-center cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+    <label class="flex-1 min-w-0 h-11 rounded-full bg-[#f5f6f5] dark:bg-[#262729] border border-[#e7eae8] dark:border-[#33353a] focus-within:border-[#0f1110] dark:focus-within:border-[#e3e3e3] flex items-center gap-2 px-3.5 text-[#7a817e]">
+      <span class="[&>svg]:w-4 [&>svg]:h-4" set:html={lens} />
+      <input id="panelSearch" type="search" enterkeyhint="search" placeholder="Cari produk..." aria-label="Cari produk" class="w-full min-w-0 bg-transparent outline-none text-[13px] font-medium text-[#0f1110] dark:text-[#e3e3e3]" />
+    </label>
+    <button id="btnTheme" type="button" aria-label="Ganti tema terang atau gelap" class="w-11 h-11 flex-shrink-0 rounded-full bg-[#f5f6f5] dark:bg-[#262729] flex items-center justify-center cursor-pointer">
+      <span class="dark:hidden"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
+      <span class="hidden dark:block"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></span>
+    </button>
+  </div>
+  <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-8 flex flex-col gap-7">
+    <section>
+      <h2 class="text-[16px] font-semibold my-3">Produk laris bulan ini</h2>
+      <div class="flex gap-4 overflow-x-auto no-scrollbar -mx-4 px-4">
+        {best.map(({ slug, data }) => (
+          <button type="button" data-best={slug} class="w-[84px] flex-shrink-0 flex flex-col justify-start text-left cursor-pointer">
+            <span class="w-[84px] h-[84px] rounded-[20px] bg-white dark:bg-[#131314] border border-[#eceeed] dark:border-[#2a2b2e] flex items-center justify-center overflow-hidden">
+              {data.image.endsWith('placeholder.svg')
+                ? <span class="scale-[1.8]" set:html={icons[data.category]} />
+                : <img src={data.image} alt="" loading="lazy" class="w-full h-full object-cover" />}
+            </span>
+            <span class="block mt-2 text-[12px] leading-tight line-clamp-2">{data.title}</span>
+            <span class="block mt-1 text-[10px] text-[#6c7270]">{data.priceLabel.split(/[-–]/)[0]}+</span>
+          </button>
+        ))}
+      </div>
+    </section>
+    {CATEGORY_GROUPS.map((group, i) => (
+      <>
+        <section>
+          <h3 class="text-[14px] font-semibold mb-3">{group.title}</h3>
+          <div class="grid grid-cols-2 gap-[3px] rounded-2xl overflow-hidden">
+            {group.items.map((cat) => (
+              <button type="button" data-select-cat={cat.id} data-name={cat.name} aria-pressed={cat.id === 'all' ? 'true' : 'false'} class="h-16 flex items-center justify-between gap-2 px-3.5 rounded-[4px] bg-[#f5f6f5] dark:bg-[#262729] aria-pressed:bg-[#eef8c6] dark:aria-pressed:bg-[#3a4514] text-left cursor-pointer">
+                <span class="text-[12px] font-semibold leading-tight">{cat.name}</span>
+                <span class="w-9 h-9 flex items-center justify-center flex-shrink-0 [&>svg]:w-9 [&>svg]:h-9" set:html={cat.icon} />
+              </button>
+            ))}
+          </div>
+        </section>
+        {i === 0 && (
+          <section>
+            <h3 class="text-[14px] font-semibold mb-3">Mungkin kamu suka</h3>
+            <div class="grid grid-cols-2 gap-1.5">
+              {ideas.map((idea) => (
+                <button type="button" data-query={idea.toLowerCase()} class="h-16 flex items-center justify-between px-3.5 rounded-2xl bg-[#f5f6f5] dark:bg-[#262729] text-[13px] font-semibold cursor-pointer">
+                  {idea}<span class="text-[#0b57d0] dark:text-[#a8c7fa]" set:html={lens} />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+      </>
+    ))}
+  </div>
+</div>

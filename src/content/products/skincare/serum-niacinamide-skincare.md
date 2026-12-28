@@ -1,6 +1,7 @@
 ---
 title: "Serum Niacinamide"
 slug: "serum-niacinamide-skincare"
+bestSeller: 4
 category: "skincare"
 categoryName: "Skincare"
 priceLabel: "Rp 25.000–59.000"

@@ -1,6 +1,7 @@
 ---
 title: "Chocolate Cookies"
 slug: "chocolate-cookies"
+bestSeller: 2
 category: "snack"
 categoryName: "Snack"
 priceLabel: "Rp 65.000 - 125.000"

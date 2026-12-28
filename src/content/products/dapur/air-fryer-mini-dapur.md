@@ -1,6 +1,7 @@
 ---
 title: "Air Fryer Mini"
 slug: "air-fryer-mini-dapur"
+bestSeller: 7
 category: "dapur"
 categoryName: "Dapur"
 priceLabel: "Rp 99.000–249.000"

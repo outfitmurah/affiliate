@@ -1,6 +1,7 @@
 ---
 title: "Sneakers Daily"
 slug: "sneakers-daily-sepatu"
+bestSeller: 8
 category: "sepatu"
 categoryName: "Sepatu"
 priceLabel: "Rp 129.000–299.000"

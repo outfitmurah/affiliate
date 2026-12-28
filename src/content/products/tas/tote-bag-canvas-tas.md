@@ -1,6 +1,7 @@
 ---
 title: "Tote Bag Canvas"
 slug: "tote-bag-canvas-tas"
+bestSeller: 6
 category: "tas"
 categoryName: "Tas & Dompet"
 priceLabel: "Rp 49.000–129.000"

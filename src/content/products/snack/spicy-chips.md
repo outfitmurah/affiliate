@@ -1,6 +1,7 @@
 ---
 title: "Spicy Chips"
 slug: "spicy-chips"
+bestSeller: 3
 category: "snack"
 categoryName: "Snack"
 priceLabel: "Rp 45.000 - 95.000"

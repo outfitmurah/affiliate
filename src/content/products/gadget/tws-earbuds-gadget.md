@@ -1,6 +1,7 @@
 ---
 title: "TWS Earbuds"
 slug: "tws-earbuds-gadget"
+bestSeller: 5
 category: "gadget"
 categoryName: "Gadget"
 priceLabel: "Rp 159.000–399.000"

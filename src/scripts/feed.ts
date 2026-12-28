@@ -41,7 +41,7 @@ function renderDots() {
   const start = Math.max(0, Math.min(active - 2, visible.length - 5));
   dots.innerHTML = visible.length < 2 ? '' : visible.slice(start, start + 5).map((_, i) => {
     const n = start + i;
-    const style = n === active ? 'h-6 bg-[#0f1110]' : 'h-2 bg-[#cfd5d2]';
+    const style = n === active ? 'h-6 bg-[#0f1110] dark:bg-[#e3e3e3]' : 'h-2 bg-[#cfd5d2] dark:bg-[#4a4d52]';
     return `<button type="button" data-scroll-to="${n}" aria-label="Produk ${n + 1}" class="w-2 rounded-full transition-all cursor-pointer ${style}"></button>`;
   }).join('');
 }
@@ -96,8 +96,18 @@ document.addEventListener('click', (event) => {
   if (!button) return;
   const d = button.dataset;
 
-  if (button.id === 'btnMenuDrawer') show($('#categoryDrawer'), true, 'flex');
-  else if (button.id === 'btnCloseDrawer') show($('#categoryDrawer'), false, 'flex');
+  if (button.id === 'btnTheme') {
+    const dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+  } else if (button.id === 'btnMenuDrawer') openPanel();
+  else if (button.id === 'btnCloseDrawer') closePanel();
+  else if (d.query) applyQuery(d.query);
+  else if (d.best) {
+    closePanel();
+    reset();
+    setMode('snap');
+    goTo(slides.findIndex((s) => s.dataset.slug === d.best), 'instant');
+  }
   else if (button.id === 'btnToggleView') {
     setMode(mode === 'snap' ? 'grid' : 'snap');
     if (mode === 'snap') goTo(active, 'instant');
@@ -110,7 +120,7 @@ document.addEventListener('click', (event) => {
   else if (d.selectCat) {
     category = d.selectCat;
     all('[data-select-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-    show($('#categoryDrawer'), false, 'flex');
+    closePanel();
     filter();
     toast(`Kategori: ${d.name}`);
   } else if (d.bookmark) {
@@ -134,7 +144,35 @@ document.addEventListener('click', (event) => {
   else if (d.top !== undefined) goTo(0);
 });
 
-search.addEventListener('input', filter);
+const panelInput = $<HTMLInputElement>('#panelSearch');
+
+function openPanel() {
+  panelInput.value = search.value;
+  show($('#categoryDrawer'), true, 'flex');
+}
+
+function closePanel() {
+  show($('#categoryDrawer'), false, 'flex');
+}
+
+// Cari di semua kategori, hasilnya tampil sebagai grid.
+function applyQuery(query: string) {
+  category = 'all';
+  all('[data-select-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.selectCat === 'all')));
+  search.value = query;
+  closePanel();
+  filter();
+  setMode('grid');
+}
+
+search.addEventListener('focus', () => {
+  search.blur();
+  openPanel();
+  panelInput.focus();
+});
+panelInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') applyQuery(panelInput.value.trim());
+});
 
 feed.addEventListener('scroll', () => {
   if (mode !== 'snap') return;
@@ -146,7 +184,7 @@ feed.addEventListener('scroll', () => {
 }, { passive: true });
 
 window.addEventListener('keydown', (e) => {
-  if (mode !== 'snap' || document.activeElement === search) return;
+  if (mode !== 'snap' || !$('#categoryDrawer').classList.contains('hidden')) return;
   const step = e.key === 'ArrowDown' || e.key === 'PageDown' ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' ? -1 : 0;
   if (step) { e.preventDefault(); goTo(active + step); }
 });

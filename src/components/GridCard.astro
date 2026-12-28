@@ -3,9 +3,9 @@ import Bookmark from './Bookmark.astro';
 const { product } = Astro.props;
 const p = product.data;
 ---
-<article data-card class="bg-white rounded-[24px] p-3 border border-[#eceeed] flex flex-col justify-between gap-2.5 min-w-0">
+<article data-card class="bg-white dark:bg-[#131314] rounded-[24px] p-3 border border-[#eceeed] dark:border-[#2a2b2e] flex flex-col justify-between gap-2.5 min-w-0">
   <div class="flex items-start justify-between gap-1">
-    <span class="px-2 py-0.5 rounded-full bg-[#eef8c6] text-[10px] font-bold">{p.badge}</span>
+    <span class="px-2 py-0.5 rounded-full bg-[#eef8c6] text-[#0f1110] text-[10px] font-bold">{p.badge}</span>
     <Bookmark id={product.slug} name={p.title} small />
   </div>
   <button type="button" data-open class="w-full flex flex-col items-center text-center gap-2 cursor-pointer">
@@ -19,5 +19,5 @@ const p = product.data;
       <span class="text-[9px] text-[#8a918e] leading-tight">Tergantung promo</span>
     </span>
   </button>
-  <a href={p.marketplaceUrl} target="_blank" rel="sponsored nofollow noopener noreferrer" class="w-full h-9 rounded-full bg-[#111312] text-[#d2f81f] text-[11px] font-bold flex items-center justify-center no-underline">{p.marketplace}</a>
+  <a href={p.marketplaceUrl} target="_blank" rel="sponsored nofollow noopener noreferrer" class="w-full h-9 rounded-full bg-[#111312] dark:bg-[#262729] text-[#d2f81f] text-[11px] font-bold flex items-center justify-center no-underline">{p.marketplace}</a>
 </article>

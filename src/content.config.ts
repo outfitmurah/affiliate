@@ -7,6 +7,8 @@ const products = defineCollection({
     image: z.string().default('/images/product-placeholder.svg'),
     marketplace: z.string().default('Shopee'), marketplaceUrl: z.string().url(),
     isSample: z.boolean().default(false),
+    fullDesc: z.string().optional(), calories: z.string().optional(), weight: z.string().optional(),
+    shopLabel: z.string().default('Official Store'), order: z.number().default(1000),
   }),
 });
 export const collections = { products };

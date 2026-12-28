@@ -1,5 +1,22 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCollection } from 'astro:content';
+const entries = await getCollection('products');
+const catalogProducts = entries.map((entry) => ({
+  id: entry.slug,
+  slug: entry.slug,
+  category: entry.data.category,
+  categoryName: entry.data.categoryName,
+  name: entry.data.title,
+  priceLabel: entry.data.priceLabel,
+  badge: entry.data.badge,
+  shortDesc: entry.data.shortDesc,
+  image: entry.data.image,
+  marketplace: entry.data.marketplace,
+  marketplaceUrl: entry.data.marketplaceUrl,
+  isSample: entry.data.isSample,
+})).sort((a, b) => a.name.localeCompare(b.name, 'id'));
+const catalogJson = JSON.stringify(catalogProducts).replace(/</g, '\\u003c');
 ---
 <SiteLayout title="Katalog Pilihan — Temukan Produk" description="Jelajahi rekomendasi produk dari berbagai kategori.">
 <div id="appShell">
@@ -7,7 +24,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Cari produk..."><button id="btnClearSearch" hidden>×</button></label>
 <button id="btnToggleView" class="circle-btn" aria-label="Ganti tampilan">▦</button></header>
 <nav id="slideDots" class="dots"></nav>
-<div id="snapFeed" class="snap-feed"><div class="loading">Memuat katalog…</div></div>
+<script type="application/json" id="productData" set:html={catalogJson}></script>\n<div id="snapFeed" class="snap-feed"><div class="loading">Memuat katalog…</div></div>
 <div id="gridView" class="grid-view" hidden><div id="gridContainer" class="grid-container"></div></div>
 <div id="categoryDrawer" class="drawer" hidden><div class="drawer-head"><div><h2>Kategori Produk</h2><p>Pilih kategori produk yang ingin dicari</p></div><button id="btnCloseDrawer" class="circle-btn">×</button></div><div id="categoryDrawerBody" class="drawer-body"></div></div>
 <div id="toast" class="toast" hidden></div></div>
@@ -50,8 +67,7 @@ const state: CatalogState = {
   query: '',
   mode: 'snap',
   active: 0,
-  saved: new Set<string>(JSON.parse(localStorage.getItem('saved-products') || '[]') as string[])
-};
+  saved: (() => {\n    try { return new Set<string>(JSON.parse(localStorage.getItem('saved-products') || '[]') as string[]); }\n    catch { return new Set<string>(); }\n  })()\n};
 
 const esc = (value: unknown): string =>
   String(value ?? '').replace(/[&<>"']/g, (char: string) =>
@@ -205,16 +221,15 @@ $('#snapFeed').addEventListener('scroll', (): void => {
   }
 });
 
-fetch('/products.json')
-  .then((response: Response) => {
-    if (!response.ok) throw new Error('Gagal mengambil katalog');
-    return response.json() as Promise<Product[]>;
-  })
-  .then((products: Product[]) => {
-    state.products = products;
-    render();
-  })
-  .catch(() => {
-    $('#snapFeed').innerHTML = '<div class="empty">Katalog gagal dimuat. Coba refresh halaman.</div>';
-  });
+const productData = $('#productData').textContent || '[]';
+try {
+  state.products = JSON.parse(productData) as Product[];
+  render();
+  if (state.products.length === 0) {
+    $('#snapFeed').innerHTML = '<div class="empty">Belum ada produk. Tambahkan file produk di src/content/products/.</div>';
+  }
+} catch (error) {
+  console.error('Data katalog tidak valid:', error);
+  $('#snapFeed').innerHTML = '<div class="empty">Data katalog gagal dibaca. Periksa data produk.</div>';
+}
 </script></SiteLayout>

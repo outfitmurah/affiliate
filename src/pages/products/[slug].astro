@@ -15,5 +15,5 @@ const p=product.data;
 <div class="detail-copy"><span class="eyebrow">{p.categoryName} · {p.badge}</span><h1>{p.title}</h1>
 <p class="lead">{p.shortDesc}</p><p class="price">{p.priceLabel}</p>
 {p.isSample && <p class="sample-note">Konten contoh — verifikasi detail dan harga sebelum dipublikasikan.</p>}
-<a class="buy-button" href={p.marketplaceUrl} target="_blank" rel="sponsored nofollow noopener">Cek di {p.marketplace}</a></div></article>
+<a class="inline-flex mt-3 px-5 py-3 rounded-full bg-[#111312] text-[#d2f81f] text-[13px] font-bold" href={p.marketplaceUrl} target="_blank" rel="sponsored nofollow noopener">Cek di {p.marketplace}</a></div></article>
 <section class="article-body"><Content /></section></main></SiteLayout>

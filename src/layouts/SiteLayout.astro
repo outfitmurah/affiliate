@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-const { title='Katalog Pilihan', description='Temukan produk pilihan dari berbagai kategori.' } = Astro.props;
+const { title='Katalog Pilihan', description='Temukan produk pilihan dari berbagai kategori.', bodyClass='' } = Astro.props;
 ---
 <!doctype html>
 <html lang="id"><head>
@@ -9,4 +9,4 @@ const { title='Katalog Pilihan', description='Temukan produk pilihan dari berbag
 <title>{title}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-</head><body><slot /></body></html>
+</head><body class={bodyClass}><slot /></body></html>

@@ -1,240 +1,112 @@
 ---
-import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCollection } from 'astro:content';
-const entries = await getCollection('products');
-const catalogProducts = entries.map((entry) => ({
-  id: entry.slug,
-  slug: entry.slug,
-  category: entry.data.category,
-  categoryName: entry.data.categoryName,
-  name: entry.data.title,
-  priceLabel: entry.data.priceLabel,
-  badge: entry.data.badge,
-  shortDesc: entry.data.shortDesc,
-  image: entry.data.image,
-  marketplace: entry.data.marketplace,
-  marketplaceUrl: entry.data.marketplaceUrl,
-  isSample: entry.data.isSample,
-})).sort((a, b) => a.name.localeCompare(b.name, 'id'));
-const catalogJson = JSON.stringify(catalogProducts).replace(/</g, '\\u003c');
----
-<SiteLayout title="Katalog Pilihan — Temukan Produk" description="Jelajahi rekomendasi produk dari berbagai kategori.">
-<div id="appShell">
-<header class="topbar"><button id="btnMenuDrawer" class="circle-btn" aria-label="Buka kategori">☰</button>
-<label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Cari produk..."><button id="btnClearSearch" hidden>×</button></label>
-<button id="btnToggleView" class="circle-btn" aria-label="Ganti tampilan">▦</button></header>
-<nav id="slideDots" class="dots"></nav>
-<script type="application/json" id="productData" set:html={catalogJson}></script>
-<div id="snapFeed" class="snap-feed"><div class="loading">Memuat katalog…</div></div>
-<div id="gridView" class="grid-view" hidden><div id="gridContainer" class="grid-container"></div></div>
-<div id="categoryDrawer" class="drawer" hidden><div class="drawer-head"><div><h2>Kategori Produk</h2><p>Pilih kategori produk yang ingin dicari</p></div><button id="btnCloseDrawer" class="circle-btn">×</button></div><div id="categoryDrawerBody" class="drawer-body"></div></div>
-<div id="toast" class="toast" hidden></div></div>
-<script>
-type Product = {
-  id: string;
-  slug: string;
-  category: string;
-  categoryName: string;
-  name: string;
-  priceLabel: string;
-  badge: string;
-  shortDesc: string;
-  image: string;
-  marketplace: string;
-  marketplaceUrl: string;
-  isSample?: boolean;
-};
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SnapSlide from '../components/SnapSlide.astro';
+import GridCard from '../components/GridCard.astro';
+import Empty from '../components/Empty.astro';
+import { CATEGORY_GROUPS } from '../lib/categories';
 
-type CatalogState = {
-  products: Product[];
-  category: string;
-  query: string;
-  mode: 'snap' | 'grid';
-  active: number;
-  saved: Set<string>;
-};
-
-const GROUPS = [
-  { title: 'Populer & Gaya Hidup', items: [['snack','Snack'],['fashion-wanita','Fashion Wanita'],['fashion-pria','Fashion Pria'],['skincare','Skincare'],['makeup','Makeup'],['parfum','Parfum'],['sepatu','Sepatu'],['tas','Tas & Dompet'],['aksesoris','Aksesoris']] },
-  { title: 'Rumah, Tech & Kebutuhan', items: [['elektronik','Elektronik'],['gadget','Gadget'],['rumah','Rumah Tangga'],['dapur','Dapur'],['minuman','Minuman'],['kesehatan','Kesehatan'],['olahraga','Olahraga'],['ibu-anak','Ibu & Anak'],['hobi','Hobi & Game'],['otomotif','Otomotif']] }
-] as const;
-
-const $ = <T extends Element = HTMLElement>(selector: string): T =>
-  document.querySelector<T>(selector)!;
-
-const state: CatalogState = {
-  products: [],
-  category: 'all',
-  query: '',
-  mode: 'snap',
-  active: 0,
-  saved: (() => {
-    try { return new Set<string>(JSON.parse(localStorage.getItem('saved-products') || '[]') as string[]); }
-    catch { return new Set<string>(); }
-  })()
-};
-
-const esc = (value: unknown): string =>
-  String(value ?? '').replace(/[&<>"']/g, (char: string) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[char]
-  );
-
-const filtered = (): Product[] => state.products.filter((product: Product) =>
-  (state.category === 'all' || product.category === state.category) &&
-  (!state.query || [product.name, product.shortDesc, product.badge, product.categoryName]
-    .join(' ').toLowerCase().includes(state.query))
+const products = (await getCollection('products')).sort(
+  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'id')
 );
+---
+<SiteLayout title="Snack Feed — Snap & Grid" bodyClass="feed-page flex justify-center items-stretch">
+<!-- Full-height Mobile App Container (pure UI, no device bezel) -->
+  <div id="appShell" class="w-full max-w-[430px] h-[100dvh] bg-white relative overflow-hidden">
 
-const img = (product: Product): string =>
-  '<div class="product-art"><img src="' + esc(product.image) + '" alt="' + esc(product.name) + '" loading="lazy"></div>';
+    <!-- Floating Minimal Top Bar with Search Bar next to Grid Switch -->
+    <header class="w-full px-4 pt-4 pb-2 flex items-center gap-2.5 bg-transparent absolute top-0 left-0 right-0 z-30 pointer-events-none">
+      <button id="btnMenuDrawer" type="button" aria-label="Buka menu kategori" class="pointer-events-auto w-11 h-11 rounded-full bg-[#f5f6f5]/95 hover:bg-[#eaedeb] active:scale-95 flex items-center justify-center text-[#0f1110] transition cursor-pointer flex-shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 7h16"/>
+          <path d="M4 12h16"/>
+          <path d="M4 17h16"/>
+        </svg>
+      </button>
 
-const save = (product: Product): string =>
-  '<button class="save-btn ' + (state.saved.has(product.id) ? 'saved' : '') +
-  '" data-save="' + esc(product.id) + '">' + (state.saved.has(product.id) ? '▣' : '▢') + '</button>';
+      <!-- Pill Search Bar -->
+      <div class="pointer-events-auto flex-1 h-11 rounded-full bg-[#f5f6f5]/95 border border-[#e7eae8] focus-within:border-[#0f1110] focus-within:bg-white flex items-center gap-2 px-3.5 transition min-w-0">
+        <svg class="w-4 h-4 text-[#7a817e] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Cari snack..."
+          aria-label="Cari snack"
+          class="w-full bg-transparent text-[13px] font-medium text-[#0f1110] placeholder:text-[#8a918e] outline-none border-none min-w-0"
+          autocomplete="off"
+        />
+        <button id="btnClearSearch" type="button" aria-label="Hapus pencarian" class="hidden w-5 h-5 rounded-full bg-[#e3e6e4] hover:bg-[#d5d9d7] items-center justify-center text-[#0f1110] flex-shrink-0 cursor-pointer">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
 
-const card = (product: Product): string =>
-  '<article class="grid-card"><div class="card-top"><span class="badge">' + esc(product.badge) +
-  '</span>' + save(product) + '</div><a class="card-product" href="/products/' +
-  encodeURIComponent(product.slug) + '/">' + img(product) + '<h3>' + esc(product.name) +
-  '</h3><p>' + esc(product.priceLabel) + '</p></a><a class="market-link" href="' +
-  esc(product.marketplaceUrl) + '" target="_blank" rel="sponsored nofollow noopener">Cek di ' +
-  esc(product.marketplace) + '</a></article>';
+      <!-- Display Switch Button (Snap <-> Grid 2 Kolom) -->
+      <button id="btnToggleView" type="button" aria-label="Switch display between snap and 2-column grid" title="Ganti tampilan Snap / Grid" class="pointer-events-auto w-11 h-11 rounded-full bg-[#f5f6f5]/95 hover:bg-[#eaedeb] active:scale-95 flex items-center justify-center text-[#0f1110] transition cursor-pointer flex-shrink-0">
+        <svg data-icon="grid" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
+        <svg data-icon="snap" class="hidden w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 2h6M9 22h6"/></svg>
+      </button>
+    </header>
 
-function render(): void {
-  const items = filtered();
-  $('#snapFeed').innerHTML = items.length
-    ? items.map((product: Product, index: number) =>
-      '<article class="snap-slide" data-index="' + index + '"><div class="hero-stage"><div class="hero-image">' +
-      img(product) + '</div><div class="price-block"><span>ESTIMASI HARGA</span><strong>' +
-      esc(product.priceLabel) + '</strong><small>Harga dapat berubah mengikuti promo</small>' +
-      (index < items.length - 1 ? '<span class="swipe-hint">Swipe up ↓</span>' : '') +
-      '</div></div><section class="product-sheet"><div class="grabber"></div><div class="product-title"><div><span class="eyebrow">' +
-      esc(product.categoryName) + ' · ' + esc(product.badge) + '</span><h2>' + esc(product.name) +
-      '</h2></div>' + save(product) + '</div><p>' + esc(product.shortDesc) +
-      '</p><div class="sheet-actions"><a class="detail-link" href="/products/' +
-      encodeURIComponent(product.slug) + '/">Baca detail</a><a class="buy-button" href="' +
-      esc(product.marketplaceUrl) + '" target="_blank" rel="sponsored nofollow noopener">Cek di ' +
-      esc(product.marketplace) + '</a></div></section></article>'
-    ).join('')
-    : '<div class="empty">Produk tidak ditemukan.<button id="resetSearch">Reset pencarian</button></div>';
+    <!-- Vertical Reel Pagination Dots (Right Edge - visible in Snap mode) -->
+    <nav id="slideDots" aria-label="Product slide indicator" class="absolute right-3 top-[38%] -translate-y-1/2 z-30 flex flex-col items-center gap-2"></nav>
 
-  $('#gridContainer').innerHTML = items.map((product: Product) => card(product)).join('');
-  $('#slideDots').innerHTML = items.length > 1
-    ? items.map((_: Product, index: number) =>
-      '<button data-dot="' + index + '" class="' + (index === state.active ? 'active' : '') + '"></button>'
-    ).join('')
-    : '';
-  $('#snapFeed').scrollTop = 0;
-}
+    <!-- VIEW 1: Vertical Snap Feed (3 Dummy Products) -->
+    <div id="snapFeed" class="snap-feed no-scrollbar w-full">
+      {products.map((product, i) => <SnapSlide product={product} eager={i === 0} />)}
+      <div id="emptySnap" class="hidden snap-slide w-full flex-col justify-center bg-white"><Empty /></div>
+    </div>
 
-function categories(): void {
-  $('#categoryDrawerBody').innerHTML = GROUPS.map(group =>
-    '<section><h3>' + group.title + '</h3><div class="category-grid">' +
-    group.items.map(([id, name]) =>
-      '<button data-category="' + id + '" class="' + (state.category === id ? 'selected' : '') +
-      '">' + name + '<span>›</span></button>'
-    ).join('') + '</div></section>'
-  ).join('');
-}
+    <!-- VIEW 2: 2-Column Grid Catalog -->
+    <div id="gridView" class="hidden w-full h-[100dvh] overflow-y-auto no-scrollbar bg-[#f8f9f8] pt-[76px] pb-8 px-4 fade-in">
+      <div id="gridContainer" class="grid grid-cols-2 gap-3">
+        {products.map((product) => <GridCard product={product} />)}
+      </div>
+      <div id="emptyGrid" class="hidden"><Empty /></div>
+    </div>
 
-function toast(message: string): void {
-  const element = $('#toast');
-  element.textContent = message;
-  element.hidden = false;
-  setTimeout(() => { element.hidden = true; }, 1600);
-}
+    <!-- CATEGORY MENU DRAWER (Google Play Store 2-Column Tile Layout) -->
+    <div id="categoryDrawer" class="hidden absolute inset-0 z-50 bg-white flex flex-col fade-in">
+      <!-- Drawer Header -->
+      <div class="w-full px-4 pt-4 pb-3 flex items-center justify-between border-b border-[#f0f2f1] flex-shrink-0">
+        <div class="flex flex-col">
+          <h2 class="text-[17px] font-bold tracking-[-0.01em] text-[#0f1110]">Kategori Produk</h2>
+          <span class="text-[11px] font-medium text-[#7a817e]">Pilih kategori produk yang ingin dicari</span>
+        </div>
+        <button id="btnCloseDrawer" type="button" aria-label="Tutup menu kategori" class="w-10 h-10 rounded-full bg-[#f5f6f5] hover:bg-[#eaedeb] active:scale-95 flex items-center justify-center text-[#0f1110] transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
 
-$('#btnMenuDrawer').onclick = (): void => {
-  $('#categoryDrawer').hidden = false;
-  categories();
-};
-$('#btnCloseDrawer').onclick = (): void => { $('#categoryDrawer').hidden = true; };
-$('#btnToggleView').onclick = (): void => {
-  state.mode = state.mode === 'snap' ? 'grid' : 'snap';
-  $('#snapFeed').hidden = state.mode === 'grid';
-  $('#gridView').hidden = state.mode !== 'grid';
-  $('#slideDots').hidden = state.mode === 'grid';
-  $('#btnToggleView').textContent = state.mode === 'grid' ? '▯' : '▦';
-};
-$<HTMLInputElement>('#searchInput').oninput = (event: Event): void => {
-  const input = event.currentTarget as HTMLInputElement;
-  state.query = input.value.trim().toLowerCase();
-  $('#btnClearSearch').hidden = !state.query;
-  state.active = 0;
-  render();
-};
-$('#btnClearSearch').onclick = (): void => {
-  $<HTMLInputElement>('#searchInput').value = '';
-  state.query = '';
-  $('#btnClearSearch').hidden = true;
-  render();
-};
+      <!-- Scrollable Play-Store-Style 2-Column Sections -->
+      <div id="categoryDrawerBody" class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 flex flex-col gap-6">
+        {CATEGORY_GROUPS.map((group) => (
+          <div class="flex flex-col gap-2.5">
+            <h3 class="text-[14px] font-bold px-1">{group.title}</h3>
+            <div class="grid grid-cols-2 rounded-[20px] overflow-hidden border border-[#e7eae8] bg-[#e7eae8] gap-[1px]">
+              {group.items.map((cat) => (
+                <button type="button" data-select-cat={cat.id} data-name={cat.name} aria-pressed={cat.id === 'all' ? 'true' : 'false'} class="flex items-center justify-between px-3.5 py-3.5 text-left transition cursor-pointer bg-[#f8f9f8] hover:bg-white aria-pressed:bg-[#eef8c6]">
+                  <span class="text-[13px] font-semibold truncate pr-2">{cat.name}</span>
+                  <span class="w-8 h-8 flex items-center justify-center flex-shrink-0" set:html={cat.icon} />
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
 
-document.addEventListener('click', (event: MouseEvent): void => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
+  </div>
 
-  const category = target.closest<HTMLElement>('[data-category]');
-  if (category) {
-    state.category = category.dataset.category ?? 'all';
-    state.active = 0;
-    $('#categoryDrawer').hidden = true;
-    render();
-    toast('Kategori: ' + (category.textContent ?? '').trim());
-  }
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-[#0f1110] text-white text-xs font-semibold px-4 py-2 rounded-full opacity-0 pointer-events-none transition-all duration-300 z-[60] flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-[#d2f81f]"></span>
+    <span id="toastMessage">Disimpan</span>
+  </div>
 
-  const saveButton = target.closest<HTMLElement>('[data-save]');
-  if (saveButton) {
-    const id = saveButton.dataset.save;
-    if (id) {
-      state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id);
-      localStorage.setItem('saved-products', JSON.stringify([...state.saved]));
-      render();
-    }
-  }
-
-  const dot = target.closest<HTMLElement>('[data-dot]');
-  if (dot) {
-    const index = Number(dot.dataset.dot ?? 0);
-    document.querySelector('[data-index="' + index + '"]')?.scrollIntoView({ behavior: 'smooth' });
-    state.active = index;
-    dots();
-  }
-
-  if (target instanceof HTMLElement && target.id === 'resetSearch') {
-    state.category = 'all';
-    state.query = '';
-    $<HTMLInputElement>('#searchInput').value = '';
-    $('#btnClearSearch').hidden = true;
-    render();
-  }
-});
-
-function dots(): void {
-  [...$('#slideDots').children].forEach((dot: Element, index: number) =>
-    dot.classList.toggle('active', index === state.active)
-  );
-}
-
-$('#snapFeed').addEventListener('scroll', (): void => {
-  if (state.mode !== 'snap') return;
-  const feed = $('#snapFeed');
-  const index = Math.round(feed.scrollTop / (feed.clientHeight || 1));
-  if (index !== state.active) {
-    state.active = index;
-    dots();
-  }
-});
-
-const productData = $('#productData').textContent || '[]';
-try {
-  state.products = JSON.parse(productData) as Product[];
-  render();
-  if (state.products.length === 0) {
-    $('#snapFeed').innerHTML = '<div class="empty">Belum ada produk. Tambahkan file produk di src/content/products/.</div>';
-  }
-} catch (error) {
-  console.error('Data katalog tidak valid:', error);
-  $('#snapFeed').innerHTML = '<div class="empty">Data katalog gagal dibaca. Periksa data produk.</div>';
-}
-</script></SiteLayout>
+<script>
+  import '../scripts/feed';
+</script>
+</SiteLayout>

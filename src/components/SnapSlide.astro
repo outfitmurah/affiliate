@@ -1,0 +1,56 @@
+---
+import Bookmark from './Bookmark.astro';
+import { MARKETPLACE_ICONS } from '../lib/marketplaces';
+const { product, eager = false } = Astro.props;
+const p = product.data;
+const search = [p.title, p.shortDesc, p.badge, p.priceLabel, p.categoryName].join(' ').toLowerCase();
+---
+<article class="snap-slide w-full flex flex-col justify-between bg-white relative" data-product data-category={p.category} data-search={search}>
+  <div class="h-[64px] flex-shrink-0"></div>
+  <div class="w-full flex-1 flex flex-col items-center justify-center wave-bg px-6 pt-2 pb-1 min-h-0">
+    <div class="w-full flex items-center justify-center">
+      <img src={p.image} alt={p.title} loading={eager ? 'eager' : 'lazy'} class="w-[265px] h-[265px] max-w-[78vw] max-h-[38vh] object-contain food-blend transition-transform duration-300" />
+    </div>
+    <div class="mt-[46px] flex flex-col items-center gap-1.5 text-center">
+      <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7a817e]">Estimasi</span>
+      <span class="px-6 py-2 rounded-full bg-[#0f1110] text-white text-[15px] font-bold tracking-tight whitespace-nowrap">{p.priceLabel}</span>
+      <span class="text-[11px] font-medium text-[#8a918e]">Tergantung promo yang berlaku</span>
+      <button type="button" data-next class="swipe-hint flex items-center gap-1 text-[11px] font-semibold text-[#9aa19e] pt-1.5 cursor-pointer">Swipe up
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button type="button" data-top class="hidden items-center gap-1 text-[11px] font-semibold text-[#9aa19e] pt-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m18 15-6-6-6 6"/></svg>Back to top
+      </button>
+    </div>
+  </div>
+  <section class="w-full bg-white rounded-t-[36px] px-6 pt-3.5 pb-6 border-t border-[#f0f2f1] flex flex-col gap-3.5 flex-shrink-0 z-10">
+    <div class="w-14 h-[4.5px] rounded-full bg-[#0f1110] mx-auto"></div>
+    <div class="flex items-center justify-between gap-3 pt-0.5">
+      <h2 class="text-[22px] font-bold tracking-[-0.02em] text-[#0f1110] truncate">{p.title}</h2>
+      <Bookmark id={product.slug} name={p.title} />
+    </div>
+    <div class="flex flex-col gap-2">
+      <p class="text-[13.5px] leading-[1.6] text-[#4c5250] max-h-[22vh] overflow-y-auto">
+        {p.shortDesc}
+        {p.fullDesc && <span data-more class="hidden">{p.fullDesc}</span>}
+        <button type="button" data-readmore aria-expanded="false" class="font-bold text-[#0f1110] hover:underline ml-1 cursor-pointer">Read More</button>
+      </p>
+      <div data-more class="hidden flex-wrap items-center gap-2 pt-0.5">
+        {p.calories && <span class="px-3 py-1 rounded-full bg-[#f5f6f5] text-[11px] font-bold text-[#3f4542]">{p.calories}</span>}
+        {p.weight && <span class="px-3 py-1 rounded-full bg-[#f5f6f5] text-[11px] font-bold text-[#3f4542]">Net {p.weight}</span>}
+        <span class="px-3 py-1 rounded-full bg-[#eef8c6] text-[11px] font-bold">{p.badge}</span>
+        <a href={`/products/${product.slug}/`} class="text-[11px] font-bold underline">Lihat detail</a>
+      </div>
+    </div>
+    <a href={p.marketplaceUrl} target="_blank" rel="sponsored nofollow noopener noreferrer" class="w-full h-[66px] rounded-full bg-[#111312] pl-5 pr-2.5 flex items-center justify-between transition active:scale-[0.99] mt-0.5 no-underline">
+      <span class="flex flex-col leading-none text-left">
+        <span class="text-[11px] font-medium text-[#a3aaa7]">Beli di Link</span>
+        <span class="text-[15px] font-bold text-white mt-1">{p.shopLabel}</span>
+      </span>
+      <span class="flex items-center gap-0.5 text-[#d2f81f] text-[18px] font-bold select-none" aria-hidden="true"><span class="chev-1">›</span><span class="chev-2">›</span><span class="chev-3">›</span><span class="chev-4">›</span></span>
+      <span class="h-[48px] px-4 rounded-full bg-[#d2f81f] text-[#0f1110] text-[13px] font-bold flex items-center gap-1.5 flex-shrink-0">
+        <Fragment set:html={MARKETPLACE_ICONS[p.marketplace] ?? ''} />{p.marketplace}
+      </span>
+    </a>
+  </section>
+</article>

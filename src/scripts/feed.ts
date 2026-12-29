@@ -56,8 +56,12 @@ function goTo(index: number, behavior: ScrollBehavior = 'smooth') {
 function filter() {
   const q = search.value.trim().toLowerCase();
   visible = [];
+  // Ketik "012" atau "#012": tampilkan persis produk dengan kode itu.
+  const code = q.replace(/^#/, '');
+  const byCode = /^\d{3,}$/.test(code) && slides.some((s) => s.dataset.code === code);
   slides.forEach((slide, i) => {
-    const match = (category === 'all' || slide.dataset.category === category) && (!q || slide.dataset.search!.includes(q));
+    const match = byCode ? slide.dataset.code === code
+      : (category === 'all' || slide.dataset.category === category) && (!q || slide.dataset.search!.includes(q));
     show(slide, match, 'flex');
     show(cards[i], match, 'flex');
     if (match) visible.push(slide);
@@ -168,7 +172,8 @@ function applyQuery(query: string) {
   search.value = query;
   closePanel();
   filter();
-  setMode('grid');
+  // Pencarian kode langsung membuka produknya.
+  setMode(visible.length === 1 && visible[0].dataset.code === query.replace(/^#/, '') ? 'snap' : 'grid');
 }
 
 // Titik indikator mengikuti foto yang sedang digeser.

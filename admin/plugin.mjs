@@ -30,6 +30,30 @@ const toList = (products) => products
   }))
   .sort((a, b) => (a.order ?? 1000) - (b.order ?? 1000) || a.title.localeCompare(b.title, 'id'));
 
+// Kode produk 001, 002, ... Nomor terakhir dicatat agar kode yang sudah dihapus tidak dipakai lagi.
+const codeFile = join(root, 'src/data/product-code.json');
+async function lastCode(products) {
+  const saved = await readFile(codeFile, 'utf8').then((s) => JSON.parse(s).last, () => 0);
+  return Math.max(saved, 0, ...products.map((p) => Number(p.data.code) || 0));
+}
+const formatCode = (n) => String(n).padStart(3, '0');
+const saveLastCode = (last) => writeFile(codeFile, JSON.stringify({ last }) + '\n');
+
+// Beri kode ke produk asli yang belum punya, urut dari upload paling lama.
+// Hanya menambah satu baris "code:" di file, data lain tidak diubah.
+async function assignCodes() {
+  const products = await loadProducts();
+  const waiting = products.filter((p) => !p.data.isSample && !p.data.code)
+    .sort((a, b) => (b.data.order ?? 1000) - (a.data.order ?? 1000));
+  let last = await lastCode(products);
+  for (const p of waiting) {
+    const source = await readFile(p.file, 'utf8');
+    await writeFile(p.file, source.replace(/^---(\r?\n)/, (_, eol) => `---${eol}code: "${formatCode(++last)}"${eol}`));
+  }
+  await saveLastCode(last);
+  return { assigned: waiting.length };
+}
+
 async function save(input) {
   const categories = JSON.parse(await readFile(join(root, 'src/data/categories.json'), 'utf8'));
   const category = categories.find((c) => c.id === input.category) ?? fail('Kategori tidak dikenal');
@@ -67,8 +91,11 @@ async function save(input) {
   });
   if (!paths.length) fail('Minimal 1 foto');
 
+  const last = await lastCode(products);
+  const code = old?.data.code ?? formatCode(last + 1);
+
   const fields = {
-    ...old?.data,
+    ...old?.data, code,
     title, slug, category: category.id, categoryName: category.name,
     priceLabel: `Rp ${rupiah(min)}${max > min ? ` - ${rupiah(max)}` : ''}`,
     badge: text(input.badge, 20) || 'Baru', shortDesc,
@@ -106,6 +133,7 @@ async function save(input) {
     await Promise.all(written.map((f) => unlink(f).catch(() => {})));
     throw error;
   }
+  await saveLastCode(Math.max(last, Number(code)));
   if (old && old.file !== target) await unlink(old.file);
 
   // Hapus foto lama yang sudah tidak dipakai produk mana pun.
@@ -139,7 +167,8 @@ export default function localAdmin() {
               if ((size += chunk.length) > MAX_BODY) return json(413, { error: 'Foto terlalu besar' });
               chunks.push(chunk);
             }
-            json(200, await save(JSON.parse(Buffer.concat(chunks).toString())));
+            const input = JSON.parse(Buffer.concat(chunks).toString());
+            json(200, await (input.action === 'assign-codes' ? assignCodes() : save(input)));
           } catch (error) {
             json(error.status ?? 500, { error: error.message });
           }

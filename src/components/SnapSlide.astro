@@ -7,7 +7,7 @@ const p = product.data;
 const photos: string[] = p.images?.length ? p.images : [p.image];
 const search = [p.title, plain(p.shortDesc), p.badge, p.priceLabel, p.categoryName].join(' ').toLowerCase();
 ---
-<article class="snap-slide w-full flex flex-col justify-start bg-white dark:bg-[#131314] relative" data-product data-slug={product.slug} data-category={p.category} data-search={search}>
+<article class="snap-slide w-full flex flex-col justify-start bg-white dark:bg-[#131314] relative" data-product data-code={p.code} data-slug={product.slug} data-category={p.category} data-search={search}>
   <div class="h-[68px] flex-shrink-0"></div>
   <div class="relative w-full aspect-[100/115] min-h-0">
     <div data-gallery class="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
@@ -32,7 +32,7 @@ const search = [p.title, plain(p.shortDesc), p.badge, p.priceLabel, p.categoryNa
   <section class="w-full bg-white dark:bg-[#131314] relative -mt-7 flex-1 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] rounded-t-[36px] px-6 pt-3 pb-4 border-t border-[#f0f2f1] dark:border-[#2a2b2e] flex flex-col gap-2.5 flex-shrink-0 z-10">
     <div class="w-14 h-[4.5px] rounded-full bg-[#0f1110] dark:bg-[#e3e3e3] mx-auto"></div>
     <div class="flex items-center justify-between gap-3 pt-0.5">
-      <h2 class="text-[22px] font-bold tracking-[-0.02em] text-[#0f1110] dark:text-[#e3e3e3] truncate">{p.title}</h2>
+      <h2 class="text-[22px] font-bold tracking-[-0.02em] text-[#0f1110] dark:text-[#e3e3e3] truncate">{p.code && <span class="inline-block align-middle mr-2 px-2 py-0.5 rounded-lg bg-[#d2f81f] text-[#0f1110] text-[0.7em] font-extrabold">#{p.code}</span>}{p.title}</h2>
       <Bookmark id={product.slug} name={p.title} />
     </div>
     <div class="flex items-end justify-between gap-2">

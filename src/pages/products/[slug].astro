@@ -13,7 +13,7 @@ const p=product.data;
 <SiteLayout title={`${p.title} — Katalog Pilihan`} description={plain(p.shortDesc)}>
 <main class="detail-wrap"><a class="back-link" href="/">← Kembali ke katalog</a>
 <article class="detail-card"><div class="detail-image"><img src={p.image} alt={p.title}></div>
-<div class="detail-copy"><span class="eyebrow">{p.categoryName} · {p.badge}</span><h1>{p.title}</h1>
+<div class="detail-copy"><span class="eyebrow">{p.categoryName} · {p.badge}</span><h1>{p.code && <span class="inline-block align-middle mr-2 px-2 py-0.5 rounded-lg bg-[#d2f81f] text-[#0f1110] text-[0.7em] font-extrabold">#{p.code}</span>}{p.title}</h1>
 <div class="md lead" set:html={md(p.shortDesc)} /><p class="price">{p.priceLabel}</p>
 {p.isSample && <p class="sample-note">Konten contoh — verifikasi detail dan harga sebelum dipublikasikan.</p>}
 <a class="inline-flex mt-3 px-5 py-3 rounded-full bg-[#111312] dark:bg-[#262729] text-[#d2f81f] text-[13px] font-bold" href={p.marketplaceUrl} target="_blank" rel="sponsored nofollow noopener">Cek di {p.marketplace}</a></div></article>

@@ -38,7 +38,7 @@ nav{margin-bottom:12px}a{color:inherit}.head{display:flex;justify-content:space-
 </div>
 </form></section>
 <section class="card" id="listPage" hidden><div class="head"><h2 id="count">Daftar produk</h2><a class="btn" href="/admin/new">+ Produk baru</a></div><p id="saved" role="status"></p>
-<div class="filters"><input id="q" type="search" placeholder="Cari nama atau kategori…" aria-label="Cari produk"><select id="cat" aria-label="Filter kategori"><option value="">Semua kategori</option></select></div>
+<p id="codeBox" hidden><button type="button" id="assign"></button></p><div class="filters"><input id="q" type="search" placeholder="Cari nama atau kategori…" aria-label="Cari produk"><select id="cat" aria-label="Filter kategori"><option value="">Semua kategori</option></select></div>
 <table><thead><tr><th>Foto</th><th>Nama</th><th class="hide-sm">Kategori</th><th>Harga</th><th></th></tr></thead><tbody id="rows"></tbody></table>
 <div class="pager"><label>Tampilkan <select id="size"><option>10</option><option>20</option><option>25</option><option>50</option></select></label>
 <span id="info"></span><button type="button" id="prev">‹ Sebelumnya</button><button type="button" id="next">Berikutnya ›</button></div></section>
@@ -59,7 +59,12 @@ async function load() {
   const data = await (await fetch('/admin/api', { cache: 'no-store' })).json();
   if (!field('category').length) data.categories.forEach((c) => { field('category').add(new Option(c.name, c.id)); $('#cat').add(new Option(c.name, c.id)); });
   products = data.products;
-  if (!isForm) return list();
+  if (!isForm) {
+    const waiting = products.filter((p) => !p.isSample && !p.code).length;
+    $('#codeBox').hidden = !waiting;
+    $('#assign').textContent = `Beri kode ke ${waiting} produk`;
+    return list();
+  }
   const product = products.find((p) => p.slug === params.get('edit'));
   if (product) fill(product);
   else if (params.get('edit')) location.replace('/admin');
@@ -67,7 +72,7 @@ async function load() {
 function list() {
   const q = $('#q').value.trim().toLowerCase();
   const cat = $('#cat').value, size = Number($('#size').value);
-  const found = products.filter((p) => (!cat || p.category === cat) && `${p.title} ${p.categoryName} ${p.slug}`.toLowerCase().includes(q));
+  const found = products.filter((p) => (!cat || p.category === cat) && `${p.code ?? ''} ${p.title} ${p.categoryName} ${p.slug}`.toLowerCase().includes(q));
   const pages = Math.max(1, Math.ceil(found.length / size));
   page = Math.min(page, pages);
   $('#info').textContent = `Halaman ${page} dari ${pages}`;
@@ -79,7 +84,7 @@ function list() {
   $('#rows').replaceChildren(...found.slice((page - 1) * size, page * size).map((p) => {
     const tr = el('tr'), img = Object.assign(el('img'), { src: p.images[0], alt: '', loading: 'lazy' });
     const edit = Object.assign(el('button', 'Edit'), { type: 'button', onclick: () => location.assign('/admin/new?edit=' + encodeURIComponent(p.slug)) });
-    const name = el('td', p.title);
+    const name = el('td', p.code ? `#${p.code} ${p.title}` : p.title);
     if (p.isSample) name.append(el('small', ' · contoh'));
     for (const cell of [img, name, p.categoryName, p.priceLabel, edit]) {
       if (cell === name) { tr.append(name); continue; }
@@ -111,7 +116,7 @@ function fill(p) {
   const values = { ...p, priceMin: min, priceMax: max };
   for (const input of form.querySelectorAll('[name]')) input.value = values[input.name] ?? (input.name === 'marketplace' ? 'Shopee' : '');
   photos = [...p.images]; renderPhotos();
-  $('#heading').textContent = 'Edit: ' + p.title;
+  $('#heading').textContent = `Edit: ${p.code ? '#' + p.code + ' ' : ''}${p.title}`;
 }
 // Perkecil foto di browser supaya website tetap ringan.
 async function shrink(file) {
@@ -154,6 +159,13 @@ form.onsubmit = async (e) => {
   $('#submit').disabled = false;
 };
 $('#q').oninput = $('#cat').onchange = $('#size').onchange = () => { page = 1; list(); };
+$('#assign').onclick = async () => {
+  $('#assign').disabled = true;
+  const res = await fetch('/admin/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'assign-codes' }) });
+  $('#saved').textContent = res.ok ? 'Kode sudah diberikan.' : 'Gagal: ' + (await res.json()).error;
+  $('#assign').disabled = false;
+  await load();
+};
 $('#prev').onclick = () => { page--; list(); };
 $('#next').onclick = () => { page++; list(); };
 load();

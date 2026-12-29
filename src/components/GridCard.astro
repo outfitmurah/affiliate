@@ -12,7 +12,7 @@ const p = product.data;
     <span class="w-full h-[126px] rounded-2xl bg-[#fbfcfb] flex items-center justify-center p-2">
       <img src={p.image} alt={p.title} loading="lazy" class="w-full h-full object-contain food-blend" />
     </span>
-    <span class="text-[14px] font-bold leading-tight truncate w-full">{p.title}</span>
+    <span class="text-[14px] font-bold leading-tight truncate w-full">{p.code && <span class="inline-block align-middle mr-2 px-2 py-0.5 rounded-lg bg-[#d2f81f] text-[#0f1110] text-[0.7em] font-extrabold">#{p.code}</span>}{p.title}</span>
     <span class="flex flex-col items-center gap-0.5">
       <span class="text-[9px] font-semibold uppercase tracking-[0.06em] text-[#8a918e]">Estimasi</span>
       <span class="text-[11px] font-bold">{p.priceLabel}</span>

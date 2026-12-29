@@ -133,8 +133,14 @@ document.addEventListener('click', (event) => {
     const open = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(open));
     button.textContent = open ? 'Show Less' : 'Read More';
+    button.closest('[data-product]')!.querySelector('[data-short]')!.classList.toggle('line-clamp-2', !open);
     button.closest('[data-product]')!.querySelectorAll('[data-more]').forEach((el) =>
-      show(el, open, el.tagName === 'DIV' ? 'flex' : undefined));
+      show(el, open, el.classList.contains('md') ? undefined : 'flex'));
+  } else if (d.photo !== undefined || d.slide !== undefined) {
+    const gallery = button.closest('[data-product]')!.querySelector('[data-gallery]')!;
+    const width = gallery.clientWidth;
+    const index = d.photo !== undefined ? Number(d.photo) : Math.round(gallery.scrollLeft / width) + Number(d.slide);
+    gallery.scrollTo({ left: index * width, behavior: 'smooth' });
   } else if (d.open !== undefined) {
     const index = visible.indexOf(slides[cards.indexOf(button.closest<HTMLElement>('[data-card]')!)]);
     setMode('snap');
@@ -164,6 +170,12 @@ function applyQuery(query: string) {
   filter();
   setMode('grid');
 }
+
+// Titik indikator mengikuti foto yang sedang digeser.
+all('[data-gallery]').forEach((gallery) => gallery.addEventListener('scroll', () => {
+  const index = Math.round(gallery.scrollLeft / (gallery.clientWidth || 1));
+  gallery.parentElement!.querySelectorAll('[data-photo]').forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+}, { passive: true }));
 
 search.addEventListener('focus', () => {
   search.blur();

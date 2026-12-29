@@ -1,2 +1,3 @@
 import { defineConfig } from 'astro/config';
-export default defineConfig({ output: 'static' });
+import localAdmin from './admin/plugin.mjs';
+export default defineConfig({ output: 'static', integrations: [localAdmin()] });
